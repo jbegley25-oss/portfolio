@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jack B.</title>
+<script>
+(function(){
+  var p=location.pathname, l=p.toLowerCase().replace(/\/+$/,"");
+  if(l.indexOf("/wellmadethings")===0 || l.indexOf("/well-made-things")===0 || l.indexOf("/wellmade")===0){
+    location.replace("/wellmadethings/"+location.hash);return;
+  }
+  if(p!==p.toLowerCase()){location.replace(p.toLowerCase()+location.search+location.hash);return;}
+  location.replace("/");
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#fff;color:#1b1b1f;text-align:center;padding:80px 16px">
+<p>Taking you to <a href="/">jacksjpeg.com</a>…</p>
+</body>
+</html>
