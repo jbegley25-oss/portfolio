@@ -144,6 +144,7 @@ body.doodling{cursor:crosshair;user-select:none;-webkit-user-select:none}body.do
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.under path{stroke-dashoffset:0}}
 /* well made things extras */
 .solo{max-width:1100px;padding-top:clamp(24px,4vw,56px)}.solo .map{max-width:1000px;margin:0 auto}
+#dlink:not(:empty){margin-bottom:22px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .map .hub.still{cursor:default}
 #sheet.icon #dlogo{height:84px;border-radius:20px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
@@ -185,7 +186,7 @@ body.doodling{cursor:crosshair;user-select:none;-webkit-user-select:none}body.do
 
 <script>
 {
-const C={black:"#1b1b1f",blue:"#1f5fd1",red:"#e0352b",green:"#12995a",orange:"#ef7409",purple:"#8a3fd1",gold:"#b9820f",olive:"#5b6e14",teal:"#0a8a8c",navy:"#1d3c78",royal:"#22408f",maroon:"#8a1f3c"};
+const C={black:"#1b1b1f",blue:"#1f5fd1",red:"#e0352b",green:"#12995a",orange:"#ef7409",purple:"#8a3fd1",gold:"#b9820f",olive:"#5b6e14",teal:"#0a8a8c",navy:"#1d3c78",royal:"#22408f",maroon:"#8a1f3c",copper:"#b4532a"};
 const TRAY=["black","blue","red","green","orange","purple"];
 /* ---- the things ---- */
 const P=[
@@ -212,10 +213,15 @@ const P=[
   s:"An incredibly innovative product that is really catching my eye right now.",
   link:["peterthomasroth.com","https://www.peterthomasroth.com/"],
   b:[{pair:[["img/ptr-product.webp","Instant FIRMx Temporary Face Tightener, with its application brush."],["img/ptr-before-after.jpg","Before and instantly after. Unretouched, temporary effect."]],cut:1}]},
- {id:"adultbev",c:C.olive,t:"Adult Beverage",short:"Consumer Products",sub:"Adult Beverage",k:"Consumer Products · created by a family friend, Oliver Farley",logo:"img/ab-logo.png",notitle:1,
+ {id:"adultbev",c:C.olive,t:"Adult Beverage",short:"Adult Beverage",sub:"non-alcoholic, made with kanna",k:"Consumer Products · created by a family friend, Oliver Farley",logo:"img/ab-logo.png",notitle:1,
   s:"An incredible non-alcoholic drink made with kanna, a mood-enhancing South African extract. It has completely ruined alcohol for me.",
   link:["adultbev.com","https://adultbev.com/"],
   b:[{img:"img/ab-cans.jpg",cap:"Gin and Tonic, Moscow Mule and Blackberry Sage Margarita, on the beach."}]},
+ {id:"neurode",c:C.copper,t:"Neurode",short:"Neurode",sub:"a headband for focus",k:"Consumer Products",logo:"img/neurode-logo.png",notitle:1,
+  s:"A headband that helps you focus. Gentle stimulation amplifies activity in the prefrontal cortex, the part of the brain responsible for focus.",
+  link:["neurodelabs.com","https://www.neurodelabs.com/"],
+  b:[{p:"Its sensors pick up when your brain shifts from distracted to locked in, so you can learn how your lifestyle choices affect your brain."},
+     {img:"img/neurode-band.jpg",cap:"The Neurode headband: stimulation pads up front, the sensor module on the side."}]},
  {id:"turrell",c:C.navy,t:"James Turrell Skyspaces",short:"Art & Spaces",sub:"James Turrell Skyspaces",k:"Art & Spaces",
   s:"Rooms whose only material is the sky. Light becomes the object.",
   link:["jamesturrell.com","https://jamesturrell.com/"],
@@ -226,11 +232,12 @@ const P=[
 ];
 const GROUPS=[
  {id:"software",c:C.purple,short:"Software & Apps",sub:"GoodGame, Flighty, Goose, Vinted",ids:["goodgame","flighty","goose","vinted"]},
- {id:"beauty",c:C.maroon,short:"Beauty",sub:"TTS Clinical + Peter Thomas Roth",ids:["tts","ptr"]}];
+ {id:"beauty",c:C.maroon,short:"Beauty",sub:"TTS Clinical + Peter Thomas Roth",ids:["tts","ptr"]},
+ {id:"consumer",c:C.olive,short:"Consumer Products",sub:"Adult Beverage + Neurode",ids:["adultbev","neurode"]}];
 const isGrp=id=>GROUPS.some(g=>g.id===id);
 const node=id=>P.find(q=>q.id===id)||GROUPS.find(g=>g.id===id);
-const NODES=[["software",215,120],["beauty",785,120],["turrell",215,500],["adultbev",785,500]];
-const NODES_P={software:[160,230],beauty:[480,230],turrell:[160,680],adultbev:[480,680]};
+const NODES=[["software",215,120],["beauty",785,120],["turrell",215,500],["consumer",785,500]];
+const NODES_P={software:[160,230],beauty:[480,230],turrell:[160,680],consumer:[480,680]};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
