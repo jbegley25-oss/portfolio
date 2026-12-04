@@ -145,6 +145,13 @@ body.doodling{cursor:crosshair;user-select:none;-webkit-user-select:none}body.do
 /* well made things extras */
 .solo{max-width:1100px;padding-top:clamp(24px,4vw,56px)}.solo .map{max-width:1000px;margin:0 auto}
 #dlink:not(:empty){margin-bottom:22px}
+#sheet #dt{font:400 clamp(40px,5.4vw,64px)/1 "Permanent Marker",cursive;color:var(--c);margin:8px 0 6px}#ds:empty{display:none}
+.item{padding:38px 0 34px;border-top:1px solid #e6e6ea}.item:first-child{border-top:0;padding-top:18px}
+.item .ilogo{display:block;height:56px;width:auto;max-width:100%;margin:0 0 16px}.item .ilogo.icon{height:76px;border-radius:18px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
+.sheet .item .iname{font:400 clamp(32px,4vw,44px)/1.05 var(--serif);letter-spacing:-.01em;color:#141418;margin:0 0 6px}
+.item .inote{font:500 14px/1.4 var(--sans);color:var(--c);margin:0 0 10px}
+.sheet .item .isum{font:400 clamp(18px,2vw,21px)/1.5 var(--sans);color:#33333a;margin:6px 0 16px;max-width:58ch}
+.item figure{margin:22px 0}.item .cta.small{margin-top:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .map .hub.still{cursor:default}
 #sheet.icon #dlogo{height:84px;border-radius:20px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
@@ -169,7 +176,7 @@ body.doodling{cursor:crosshair;user-select:none;-webkit-user-select:none}body.do
   <h1 class="sr">Well made things</h1>
   <div>
     <div class="map" id="map"><button type="button" id="mapback" class="mapback" hidden>← back to the board</button><svg viewBox="0 0 1000 620" id="mapsvg" role="img" aria-label="Mind map of well made things"></svg></div>
-    <p class="hint" id="maphint">click a bubble to zoom in · or grab a marker up top and draw</p>
+    <p class="hint" id="maphint">click a bubble to see what's inside · or grab a marker up top and draw</p>
   </div>
 </header>
 
@@ -233,11 +240,12 @@ const P=[
 const GROUPS=[
  {id:"software",c:C.purple,short:"Software & Apps",sub:"GoodGame, Flighty, Goose, Vinted",ids:["goodgame","flighty","goose","vinted"]},
  {id:"beauty",c:C.maroon,short:"Beauty",sub:"TTS Clinical + Peter Thomas Roth",ids:["tts","ptr"]},
+ {id:"art",c:C.navy,short:"Art & Spaces",sub:"James Turrell Skyspaces",ids:["turrell"]},
  {id:"consumer",c:C.olive,short:"Consumer Products",sub:"Adult Beverage + Neurode",ids:["adultbev","neurode"]}];
 const isGrp=id=>GROUPS.some(g=>g.id===id);
 const node=id=>P.find(q=>q.id===id)||GROUPS.find(g=>g.id===id);
-const NODES=[["software",215,120],["beauty",785,120],["turrell",215,500],["consumer",785,500]];
-const NODES_P={software:[160,230],beauty:[480,230],turrell:[160,680],consumer:[480,680]};
+const NODES=[["software",215,120],["beauty",785,120],["art",215,500],["consumer",785,500]];
+const NODES_P={software:[160,230],beauty:[480,230],art:[160,680],consumer:[480,680]};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -283,14 +291,12 @@ function show(id,from){
     g.style.transformOrigin=isTop?`${pos[0]}px ${pos[1]}px`:`${G.cx}px ${G.cy}px`;
     svg.appendChild(g);requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.remove("in")));drawArrows(g);
     $("#mapback").hidden=isTop;cur0=id;busy=false;
-    const tp=PORT.matches?"tap":"click";$("#maphint").textContent=isTop?`${tp} a bubble to zoom in · or grab a marker up top and draw`:`${tp} one to open it · or tap the center to zoom back out`;
+    const tp=PORT.matches?"tap":"click";$("#maphint").textContent=isTop?`${tp} a bubble to see what's inside · or grab a marker up top and draw`:`${tp} one to open it · or tap the center to zoom back out`;
   };
   if(old){old.style.transformOrigin=`${pos[0]}px ${pos[1]}px`;old.classList.add(isTop?"shrink":"zoom");setTimeout(()=>{old.remove();build()},still?0:380)}else build();
 }
 svg.innerHTML=defs;let SLOW=false;
-function pick(id,el){
-  if(isGrp(id)){const t=el&&el.querySelector("text");show(id,t?[+t.getAttribute("x"),+t.getAttribute("y")]:null);return}
-  if(P.some(p=>p.id===id))openP(id)}
+function pick(id){if(isGrp(id))openP(id)}
 const back=()=>{if(cur0){const n=top.find(t=>t.id===cur0);show(null,n?n.pos:null)}};
 svg.addEventListener("click",e=>{const a=e.target.closest(".node");if(a){e.preventDefault();pick(a.dataset.id,a);return}if(e.target.closest(".hub.back"))back()});
 svg.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const a=e.target.closest(".node");if(a){e.preventDefault();pick(a.dataset.id,a)}else if(e.target.closest(".hub.back")){e.preventDefault();back()}});
@@ -311,15 +317,16 @@ function block(x){
   if(x.trio)return`<div class="trio">${x.trio.map(u=>`<img src="${u}" alt="" loading="lazy">`).join("")}</div>`;
   if(x.img)return`<figure${x.tall?' class="tall"':""}><img src="${x.img}" alt="${esc(x.cap)}" loading="lazy">${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`;
   return`${x.h?`<h4>${esc(x.h)}</h4>`:""}${x.p?`<p>${x.p}</p>`:""}${x.list?`<ul>${x.list.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}`}
-function fill(i){cur=(i+P.length)%P.length;const p=P[cur];const S=$("#sheet");
-  S.style.setProperty("--c",p.c);$("#dk").textContent=p.k;const lo=$("#dlogo");lo.hidden=!p.logo;if(p.logo){lo.src=p.logo;lo.alt=p.t+" logo"}
-  S.classList.toggle("icon",!!p.icon);$("#dt").textContent=p.t;$("#dt").hidden=!!p.notitle;S.classList.toggle("notitle",!!p.notitle);$("#ds").textContent=p.s;
-  $("#dlink").innerHTML=p.link?`<a class="cta small" href="${p.link[1]}" target="_blank" rel="noopener">${esc(p.link[0])} ↗</a>`:"";
-  $("#db").innerHTML=p.b.map(block).join("");S.scrollTop=0;
-  try{history.replaceState(null,"","#"+p.id)}catch(e){}}
+function item(p){const note=p.k.split(" · ").slice(1).join(" · ");
+  return`<section class="item" id="i-${p.id}" style="--c:${p.c}">${p.logo?`<img class="ilogo${p.icon?" icon":""}" src="${p.logo}" alt="${esc(p.t)} logo">`:""}${p.notitle?"":`<h4 class="iname">${esc(p.t)}</h4>`}${note?`<div class="inote">${esc(note)}</div>`:""}<p class="isum">${esc(p.s)}</p>${p.b.map(block).join("")}${p.link?`<a class="cta small" href="${p.link[1]}" target="_blank" rel="noopener">${esc(p.link[0])} ↗</a>`:""}</section>`}
+function fill(i){cur=(i+GROUPS.length)%GROUPS.length;const g=GROUPS[cur];const S=$("#sheet");
+  S.style.setProperty("--c",g.c);$("#dk").textContent=g.sub;$("#dlogo").hidden=true;S.classList.remove("icon","notitle");
+  $("#dt").textContent=g.short;$("#dt").hidden=false;$("#ds").textContent="";$("#dlink").innerHTML="";
+  $("#db").innerHTML=g.ids.map(id=>item(P.find(p=>p.id===id))).join("");S.scrollTop=0;
+  try{history.replaceState(null,"","#"+g.id)}catch(e){}}
 const sh=$("#sheet");let leaving=false;
 function setP(){sh.style.setProperty("--p",Math.min(1,sh.scrollTop/260).toFixed(3))}
-function openP(id){fill(P.findIndex(p=>p.id===id));setP();if(!dlg.open){sh.classList.add("drag","enter");try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}void sh.offsetWidth;sh.classList.remove("drag");requestAnimationFrame(()=>sh.classList.remove("enter"))}}
+function openP(id){fill(GROUPS.findIndex(g=>g.id===id));setP();if(!dlg.open){sh.classList.add("drag","enter");try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}void sh.offsetWidth;sh.classList.remove("drag");requestAnimationFrame(()=>sh.classList.remove("enter"))}}
 function closeP(){if(!dlg.open||leaving)return;leaving=true;sh.classList.add("leave");setTimeout(()=>{dlg.close();sh.classList.remove("leave");sh.style.setProperty("--pull","0px");leaving=false},430)}
 sh.addEventListener("scroll",setP,{passive:true});
 /* pull down at the top to drop the card away */
@@ -334,7 +341,7 @@ dlg.addEventListener("cancel",e=>{e.preventDefault();closeP()});
 dlg.addEventListener("click",e=>{if(e.target===dlg)closeP()});
 dlg.addEventListener("close",()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}});
 document.addEventListener("keydown",e=>{if(!dlg.open)return;if(e.key==="ArrowRight")fill(cur+1);if(e.key==="ArrowLeft")fill(cur-1)});
-{const h=location.hash.slice(1);if(P.some(p=>p.id===h))setTimeout(()=>openP(h),300)}
+{const h=location.hash.slice(1),g=GROUPS.find(g=>g.id===h||g.ids.includes(h));if(g)setTimeout(()=>{openP(g.id);if(g.id!==h){const el=document.getElementById("i-"+h);if(el)setTimeout(()=>sh.scrollTo({top:el.offsetTop-20,behavior:"smooth"}),500)}},300)}
 
 /* doodle layer */
 const cv=$("#ink"),ctx=cv.getContext("2d");let strokes=[],pen=null,live=null,past=[],future=[];
